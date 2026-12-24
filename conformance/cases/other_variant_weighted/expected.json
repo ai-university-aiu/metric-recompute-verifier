@@ -1,0 +1,91 @@
+{
+  "tool": "metric_recompute_verifier",
+  "version": "0.1.0",
+  "verdict": "matches_other_variant",
+  "metric": "f1",
+  "claimed_value": 0.67,
+  "tolerance": 0.0005,
+  "predictions_sha256": "6556cd30cd880fa62319317024ca059f967037b47af23e8d1990a5f2c4fae60a",
+  "rows": 10,
+  "classes": [
+    "0",
+    "1"
+  ],
+  "missing_fields": [],
+  "matching_variants": [
+    "f1,averaging=macro,formula=mean_of_class_scores"
+  ],
+  "verifying_variants": [],
+  "notes": [],
+  "variants": [
+    {
+      "name": "f1,averaging=binary,positive_class=0",
+      "standard": true,
+      "choices": {
+        "averaging": "binary",
+        "positive_class": "0"
+      },
+      "formula": "2 true positives / (2 true positives + false positives + false negatives); the positive class only",
+      "value": 0.7692307692307693
+    },
+    {
+      "name": "f1,averaging=binary,positive_class=1",
+      "standard": true,
+      "choices": {
+        "averaging": "binary",
+        "positive_class": "1"
+      },
+      "formula": "2 true positives / (2 true positives + false positives + false negatives); the positive class only",
+      "value": 0.5714285714285714
+    },
+    {
+      "name": "f1,averaging=micro",
+      "standard": true,
+      "choices": {
+        "averaging": "micro"
+      },
+      "formula": "2 true positives / (2 true positives + false positives + false negatives); counts or rows of all classes pooled first",
+      "value": 0.7
+    },
+    {
+      "name": "f1,averaging=macro,formula=mean_of_class_scores",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "formula": "mean_of_class_scores"
+      },
+      "formula": "2 true positives / (2 true positives + false positives + false negatives); plain mean over classes",
+      "value": 0.6703296703296704
+    },
+    {
+      "name": "f1,averaging=macro,formula=score_of_class_means",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "formula": "score_of_class_means"
+      },
+      "formula": "harmonic mean of the averaged precision and the averaged recall; plain mean over classes",
+      "value": 0.6783625730994152
+    },
+    {
+      "name": "f1,averaging=weighted,formula=mean_of_class_scores",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "formula": "mean_of_class_scores"
+      },
+      "formula": "2 true positives / (2 true positives + false positives + false negatives); mean over classes weighted by their true row counts",
+      "value": 0.6901098901098901
+    },
+    {
+      "name": "f1,averaging=weighted,formula=score_of_class_means",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "formula": "score_of_class_means"
+      },
+      "formula": "harmonic mean of the averaged precision and the averaged recall; mean over classes weighted by their true row counts",
+      "value": 0.6976109215017064
+    }
+  ]
+}

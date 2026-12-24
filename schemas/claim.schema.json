@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "metric_recompute_verifier claim",
+  "type": "object",
+  "required": [
+    "metric",
+    "value"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "metric": {
+      "enum": [
+        "accuracy",
+        "precision",
+        "recall",
+        "f1",
+        "roc_auc",
+        "pr_auc"
+      ]
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "averaging": {
+      "enum": [
+        "binary",
+        "micro",
+        "macro",
+        "weighted"
+      ]
+    },
+    "positive_class": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "scored_class": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "threshold": {
+      "type": "number"
+    },
+    "threshold_rule": {
+      "enum": [
+        "greater_or_equal",
+        "greater"
+      ]
+    },
+    "tie_rule": {
+      "enum": [
+        "half",
+        "optimistic",
+        "pessimistic"
+      ]
+    },
+    "formula": {
+      "enum": [
+        "mean_of_class_scores",
+        "score_of_class_means",
+        "average_precision",
+        "trapezoid"
+      ]
+    },
+    "zero_division": {
+      "enum": [
+        "zero",
+        "one",
+        "excluded"
+      ]
+    },
+    "multiclass": {
+      "enum": [
+        "one_vs_rest",
+        "one_vs_one"
+      ]
+    },
+    "tolerance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.05
+    },
+    "predictions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "stated_tool": {
+      "type": "string"
+    }
+  }
+}
