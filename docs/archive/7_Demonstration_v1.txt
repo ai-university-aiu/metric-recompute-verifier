@@ -1,0 +1,25 @@
+7_Demonstration_v1.txt
+
+Repository: metric-recompute-verifier - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This document plans how the tool will be shown, and nothing in it has been run yet.
+
+THE STORY
+
+A report says macro F1 is 0.678 and names nothing else.
+
+• Show that metric_recompute_verifier check calls the claim underspecified and names the missing formula.
+
+• Add the formula to the claim and show the verdict verified.
+
+• Change the claimed formula and show that the number matches another variant, with that variant named.
+
+• Change the number to one that nothing produces and show no_variant_matches.
+
+• Show metric_recompute_verifier self_test.
+
+THE HONEST LIMITS TO SAY OUT LOUD
+
+The tool cannot prove the predictions are the ones the author used, and it knows only the variants listed in its Specification.

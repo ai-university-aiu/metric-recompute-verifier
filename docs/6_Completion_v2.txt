@@ -1,0 +1,81 @@
+COMPLETION
+
+Repository: metric-recompute-verifier - Version 2 - 2026-12-24
+
+This document reports the honest status of version 0.1.0, and it reports only what was run.
+
+WHAT EXISTS
+
+• A Rust library and command line program with the commands check, variants and self_test.
+
+• Predictions in CSV, JSON and Parquet, a flat JSON claim, and reports in JSON and text.
+
+• Four JSON schemas in schemas, eight conformance cases in conformance, and ten hand-worked vectors built into self_test.
+
+• An optional cloud_storage feature for gs://, s3:// and abfss:// locations, absent from the default build.
+
+HOW IT WAS TESTED
+
+• cargo test with default features ran 35 tests and all passed.
+
+• EMULATOR_TESTS=1 cargo test --all-features ran 41 tests and all passed, which include 3 emulator tests against local storage look-alikes.
+
+• Without EMULATOR_TESTS=1 the 3 emulator tests only print a skip note.
+
+• cargo clippy --all-targets --all-features reported zero warnings.
+
+• A script found a comment with a Purpose clause above every one of 1218 code lines in src and tests, and it checks the line form and not the wording.
+
+• The expected values of the metric tests are fractions worked by hand.
+
+• The values were not compared with scikit-learn or any other library, because none was installed.
+
+EMULATOR COVERAGE
+
+• moto for Amazon: reading and writing passed.
+
+• Azurite for Azure, blob endpoint only: reading and writing passed, and the data lake endpoint was not tested.
+
+• fake-gcs-server for Google: reading passed, with the objects placed by the emulator's own upload interface.
+
+• Writing to Google storage is untested, because this emulator refuses the upload that the storage library sends.
+
+• No real cloud was contacted, so no cloud platform is claimed as supported.
+
+MEASURED SPEED
+
+These are single runs of the release build on one Linux computer with a 12th generation Intel Core i7-12700H processor.
+
+• 1000000 rows with two classes: f1 took 0.52 seconds, roc_auc 0.70 seconds and pr_auc 0.80 seconds, each using about 420 MB of memory.
+
+• 90000 rows with 100 classes and 100 score columns: roc_auc took 1.59 seconds and used about 684 MB.
+
+NOT BUILT
+
+• Regression, ranking and multilabel metrics, and sample weights.
+
+• A search over thresholds.
+
+• A web service and client libraries for other languages, so the Language Reach Commandment is met only by the command line and the schemas.
+
+NOT TESTED
+
+• macOS and Windows.
+
+• Real Google Cloud, Amazon Web Services and Microsoft Azure.
+
+• Parquet files written by other tools, since the Parquet tests use files written by the same library.
+
+KNOWN LIMITS
+
+• A damaged or hostile Parquet file is limited by the sizes it declares and by the row, cell and text limits, and the decoding library's own memory use for one page is not separately capped.
+
+• With more than two classes, label metrics need a prediction column, because the tool does not pick the highest score itself.
+
+• When no score equals the threshold, both threshold rules give the same number and both are listed as matching.
+
+OPEN QUESTIONS FOR THE OWNER, WITH THE DEFAULT TAKEN
+
+• Offer this to the AllMetrics project as a verify mode instead of a separate tool: built as a separate tool.
+
+• Tolerance from written decimals, capped at 0.005: kept.

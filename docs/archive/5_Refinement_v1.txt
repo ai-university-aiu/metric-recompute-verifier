@@ -1,0 +1,49 @@
+5_Refinement_v1.txt
+
+Repository: metric-recompute-verifier - Version 1 - 2026-12-24
+
+REFINEMENT
+
+This document is the test plan and gate list.
+
+TEST-DRIVEN DEVELOPMENT
+
+Both schools are used, and each test is written and seen to fail before the code that makes it pass.
+
+• Chicago School tests check real results from real modules with no fakes.
+
+• London School tests replace the storage door with a fake that records calls, and check the conversation between modules.
+
+• Property tests check rules that must hold for any input, such as that row order does not change a value and that ROC AUC of turned-around scores is one minus the original.
+
+• Conformance cases hold input files and expected outputs that must stay the same.
+
+HAND-WORKED TEST VECTORS
+
+• Ten rows with four positives: F1 of class 1 is 4/7, macro F1 as the mean of class scores is 61/91, macro F1 as the score of class means is 2436/3591, and weighted F1 is 0.690109890.
+
+• Four rows with one tie: ROC AUC is 0.875 with half credit, 1 optimistic and 0.75 pessimistic, average precision is 5/6 and the trapezoid area is 11/12.
+
+• Six rows of three classes: macro F1 is 59/90 and 52/75 under the two formulas.
+
+• Four rows of three classes with scores: one against rest macro ROC AUC is 29/36, weighted 19/24, micro 7/8, one against one macro 5/6 and weighted 13/16.
+
+• The confusion matrix of the Opitz and Burst paper: the two macro F1 formulas give 1/51 and 51/101.
+
+GATES
+
+• All tests pass with default features and with all features.
+
+• The linter reports zero warnings.
+
+• Every line of Rust has its comment with a Purpose clause.
+
+• The prior art is rechecked before the first release.
+
+RISKS
+
+• AllMetrics or another library may add a verify mode, in which case the tool is narrowed or withdrawn.
+
+• A variant the tool does not know gives no match, which the report states plainly.
+
+• A small dataset can let several variants produce the same number, so all matches are listed.

@@ -1,0 +1,25 @@
+DEMONSTRATION
+
+Repository: metric-recompute-verifier - Version 2 - 2026-12-24
+
+The commands below use the files in conformance/cases and were run with the release build.
+
+THE STORY
+
+A report says macro F1 is 0.678.
+
+• metric_recompute_verifier check --predictions conformance/cases/underspecified_macro_f1/predictions.csv --claim conformance/cases/underspecified_macro_f1/claim.json --output_format text
+
+◦ The verdict is underspecified, the missing field is formula, and the matching variant is f1,averaging=macro,formula=score_of_class_means.
+
+• The same command with the case verified_macro_f1 names the formula and gives the verdict verified.
+
+• The case other_variant_weighted claims weighted F1 0.670 and gives matches_other_variant, naming the macro variant.
+
+• The case no_variant_matches claims micro F1 0.93 and gives no_variant_matches.
+
+• metric_recompute_verifier self_test prints: self_test: 10 vectors, 0 failures
+
+THE HONEST LIMITS TO SAY OUT LOUD
+
+The tool cannot prove the predictions are the ones the author used, and it knows only the variants listed in its Specification.

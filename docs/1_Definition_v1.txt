@@ -1,0 +1,119 @@
+1_Definition_v1.txt
+
+Repository: metric-recompute-verifier - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of metric-recompute-verifier, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+THE ESSENCE IN ONE SENTENCE
+
+metric_recompute_verifier reads stored predictions and a written metric claim, recomputes the metric under each documented variant it knows, names the variants that reproduce the claimed number, and fails when none do or when the claim leaves out a choice that changes the answer.
+
+A metric is a number that scores a model, such as accuracy or F1, where F1 is a blend of precision and recall.
+
+A prediction is what a model said for one example, and a claim is the number somebody reports about many such predictions.
+
+A variant is one exact way of computing a metric, with every choice fixed.
+
+WHAT IT IS
+
+• A small deterministic command line program and library written in the Rust programming language.
+
+• A recomputer for accuracy, precision, recall, F1, the Area Under the Receiver Operating Characteristic Curve (ROC AUC) and the area under the precision-recall curve.
+
+• A checker that turns a claim into a verdict with the reason shown.
+
+WHAT IT IS NOT
+
+• It does not judge whether a model is good.
+
+• It does not train, run or load any model.
+
+• It does not prove that the stored predictions are the ones the author used, although it prints a hash of them, where a hash is a fixed-length code computed from the bytes of a file.
+
+• It does not search for new formulas, so a number that no known variant produces is reported as no match and never as wrong.
+
+• It does not call any cloud service in order to work.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same files give the same report on every machine.
+
+• principle_name_every_choice - each variant states its averaging, positive class, threshold rule, tie rule and formula.
+
+• principle_no_hidden_default - when a choice changes the answer and the claim does not name it, the claim fails as underspecified.
+
+• principle_no_match_is_not_wrong - the tool says only what it could and could not reproduce.
+
+• principle_stand_alone - the tool shares no code with any other tool of its family.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+Machine learning engineers who move work between tools, reviewers, model risk teams and managers need to check a reported score.
+
+The same name, such as macro F1, can mean two different formulas, and Area Under the Curve can be computed in more than one way when scores tie.
+
+A report that says AUC 0.93 with no definition and no kept predictions cannot be checked.
+
+THE EXACT GAP
+
+No free tool found by the searches below reads stored predictions together with a claim file, recomputes the claimed metric under its documented variants from a command line, names the matching variants, and fails when none match or the claim is underspecified.
+
+PRIOR-ART RECORD
+
+The recheck ran on 2026-12-24.
+
+Searches run:
+
+• command line tool verify reported metric from predictions file recompute F1 AUC claim micro macro weighted
+
+• check reproducibility of model evaluation claims recompute metrics from saved predictions CI gate open source
+
+• which averaging produced this F1 score find matching variant tool macro F1 two formulas detect
+
+• AllMetrics python library verify reported metric values 2026
+
+• github scorecheck predictions claim.json metrics verifier CLI leaderboard score recomputation
+
+• falsify pre-register claim hash observed value CLI github ML metric claim verification 2026
+
+• tool that reverse-engineers metric configuration from predictions to match a reported number
+
+Pages opened and read:
+
+• https://github.com/FalseNegativeLab/mlscorecheck - MIT licence, version 1.0.3 uploaded 2024-02-18, checks whether reported binary scores are consistent with class counts, does not read predictions and shows no command line.
+
+• https://pypi.org/project/allmetrics/ - MIT licence, version 1.1.5 uploaded 2026-11-23, computes many metrics from Python with an averaging option, documents no command line and no comparison with a claim.
+
+• https://manpages.ubuntu.com/manpages/focal/man1/heri-stat.1.html - reads reference and prediction files and prints precision, recall and F1, and compares nothing with a claim.
+
+• https://scikit-learn.org/stable/modules/model_evaluation.html - a library whose documentation defines the averaging choices, and not a verifier.
+
+• https://ar5iv.labs.arxiv.org/html/1911.03347 - the paper "Macro F1 and Macro F1" by Opitz and Burst gives two macro F1 formulas that can differ greatly and offers no tool.
+
+The falsify package (MIT licence, version 0.7.3 uploaded 2026-12-18) was read through the package index data: it locks a claim by hash and compares an observed value that the user passes in, and it states that the observed value is asserted by whoever ran the test.
+
+Two page loads failed, the package index pages for mlscorecheck and falsify, and a repository search on GitHub returned no results.
+
+Verdict: PARTIAL, so the tool is limited to the exact gap above.
+
+This verdict is of medium confidence, because searches cannot prove that no such tool exists.
+
+SUCCESS MEASURES
+
+• success_hand_vectors_reproduced - every shipped test vector worked out by hand is reproduced to within one part in one billion.
+
+• success_each_verdict_shown - each verdict has at least one acceptance test.
+
+• success_repeatable - two runs on the same files give identical bytes.
+
+CONCEPTUAL OWNER
+
+D. R. Dison.
+
+DEFINITION REFLECTION
+
+The concept was chosen over a new metric library because libraries that compute metrics already exist.
+
+The concept would be proved wrong if a good existing free tool already matched claims to variants, or if AllMetrics added that feature.

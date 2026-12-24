@@ -1,0 +1,65 @@
+4_Architecture_v1.txt
+
+Repository: metric-recompute-verifier - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+This document describes how metric-recompute-verifier is built.
+
+THE SHAPE
+
+One Rust crate holds a library and a command line program.
+
+A crate is a Rust package of code.
+
+The library has a core that only computes and adapters that only move bytes.
+
+MODULES OF THE CORE
+
+• error_model - the kinds of failure and their exit codes.
+
+• strict_json - JSON reading that refuses repeated keys.
+
+• claim - the claim file, its allowed values and its tolerance.
+
+• predictions - the table of rows and the CSV, JSON and Parquet readers.
+
+• label_metrics - accuracy, precision, recall and F1.
+
+• score_metrics - ROC AUC and precision-recall area.
+
+• variant - the description of one variant and the enumeration.
+
+• verdict - the missing fields and the verdict.
+
+• report - JSON and text output.
+
+• self_test - the shipped hand-worked test vectors.
+
+MODULES AT THE EDGE
+
+• command_line - arguments and exit codes.
+
+• location - local and cloud address forms.
+
+• storage_adapter - the only door to stored bytes, with a local implementation and an in-memory fake for tests.
+
+• cloud_storage - the optional adapter for gs://, s3:// and abfss:// locations, built on the open source object_store crate.
+
+DECISIONS
+
+• The default build has no cloud code.
+
+• Every ratio is computed from whole-number counts in 64 bit floating point, so results do not depend on row order.
+
+• Parquet is read with the open source parquet crate, and nested columns are refused.
+
+• Input files are read as data and never executed.
+
+THE PLATFORM MATRIX
+
+The open source path works on any computer with a file system.
+
+Google Cloud Platform, Amazon Web Services and Microsoft Azure are reached only through the storage adapter, so a change to one platform never changes the core.
+
+A platform counts as supported only after its tests pass on that platform, and the Completion document states what was tested.
