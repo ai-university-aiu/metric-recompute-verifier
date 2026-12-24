@@ -1,0 +1,1 @@
+{"metric":"roc_auc","value":0.875,"tie_rule":"half","stated_tool":"scikit-learn"}

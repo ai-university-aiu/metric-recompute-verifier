@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "variants_report",
+  "type": "object",
+  "required": [
+    "classes",
+    "metric",
+    "notes",
+    "predictions_sha256",
+    "rows",
+    "tool",
+    "variants",
+    "version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "tool": {
+      "const": "metric_recompute_verifier"
+    },
+    "version": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "predictions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "standard",
+          "choices",
+          "formula",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "standard": {
+            "type": "boolean"
+          },
+          "choices": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "formula": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

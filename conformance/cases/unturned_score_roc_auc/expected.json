@@ -1,0 +1,117 @@
+{
+  "tool": "metric_recompute_verifier",
+  "version": "0.1.0",
+  "verdict": "matches_other_variant",
+  "metric": "roc_auc",
+  "claimed_value": 0.125,
+  "tolerance": 0.0005,
+  "predictions_sha256": "eaa2faab7741ba4b54aa55e94dd3282287ab012576999c0e9b5f174ce0d04541",
+  "rows": 4,
+  "classes": [
+    "0",
+    "1"
+  ],
+  "missing_fields": [],
+  "matching_variants": [
+    "roc_auc,positive_class=0,source=score_not_reoriented,tie_rule=half"
+  ],
+  "verifying_variants": [],
+  "notes": [
+    "the score column is read as the score of class 1"
+  ],
+  "variants": [
+    {
+      "name": "roc_auc,positive_class=0,tie_rule=half",
+      "standard": true,
+      "choices": {
+        "positive_class": "0",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 0.875
+    },
+    {
+      "name": "roc_auc,positive_class=0,tie_rule=optimistic",
+      "standard": true,
+      "choices": {
+        "positive_class": "0",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 1.0
+    },
+    {
+      "name": "roc_auc,positive_class=0,tie_rule=pessimistic",
+      "standard": true,
+      "choices": {
+        "positive_class": "0",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 0.75
+    },
+    {
+      "name": "roc_auc,positive_class=0,source=score_not_reoriented,tie_rule=half",
+      "standard": false,
+      "choices": {
+        "positive_class": "0",
+        "source": "score_not_reoriented",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 0.125
+    },
+    {
+      "name": "roc_auc,positive_class=0,source=score_not_reoriented,tie_rule=optimistic",
+      "standard": false,
+      "choices": {
+        "positive_class": "0",
+        "source": "score_not_reoriented",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 0.25
+    },
+    {
+      "name": "roc_auc,positive_class=0,source=score_not_reoriented,tie_rule=pessimistic",
+      "standard": false,
+      "choices": {
+        "positive_class": "0",
+        "source": "score_not_reoriented",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 0.0
+    },
+    {
+      "name": "roc_auc,positive_class=1,tie_rule=half",
+      "standard": true,
+      "choices": {
+        "positive_class": "1",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 0.875
+    },
+    {
+      "name": "roc_auc,positive_class=1,tie_rule=optimistic",
+      "standard": true,
+      "choices": {
+        "positive_class": "1",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 1.0
+    },
+    {
+      "name": "roc_auc,positive_class=1,tie_rule=pessimistic",
+      "standard": true,
+      "choices": {
+        "positive_class": "1",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says",
+      "value": 0.75
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "tool": "metric_recompute_verifier",
+  "version": "0.1.0",
+  "verdict": "verified",
+  "metric": "roc_auc",
+  "claimed_value": 0.8333,
+  "tolerance": 0.00005,
+  "predictions_sha256": "0b72c2363fb2bc56dd065fbb90353e963e38391ed86c2d0bd15262d38ec52738",
+  "rows": 4,
+  "classes": [
+    "a",
+    "b",
+    "c"
+  ],
+  "missing_fields": [],
+  "matching_variants": [
+    "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=half",
+    "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=optimistic",
+    "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=pessimistic"
+  ],
+  "verifying_variants": [
+    "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=half",
+    "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=optimistic",
+    "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=pessimistic"
+  ],
+  "notes": [],
+  "variants": [
+    {
+      "name": "roc_auc,averaging=macro,multiclass=one_vs_rest,tie_rule=half",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; plain mean over classes",
+      "value": 0.8055555555555555
+    },
+    {
+      "name": "roc_auc,averaging=weighted,multiclass=one_vs_rest,tie_rule=half",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; mean over classes weighted by their true row counts",
+      "value": 0.7916666666666666
+    },
+    {
+      "name": "roc_auc,averaging=micro,multiclass=one_vs_rest,tie_rule=half",
+      "standard": true,
+      "choices": {
+        "averaging": "micro",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; counts or rows of all classes pooled first",
+      "value": 0.875
+    },
+    {
+      "name": "roc_auc,averaging=macro,multiclass=one_vs_rest,tie_rule=optimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; plain mean over classes",
+      "value": 0.8055555555555555
+    },
+    {
+      "name": "roc_auc,averaging=weighted,multiclass=one_vs_rest,tie_rule=optimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; mean over classes weighted by their true row counts",
+      "value": 0.7916666666666666
+    },
+    {
+      "name": "roc_auc,averaging=micro,multiclass=one_vs_rest,tie_rule=optimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "micro",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; counts or rows of all classes pooled first",
+      "value": 0.875
+    },
+    {
+      "name": "roc_auc,averaging=macro,multiclass=one_vs_rest,tie_rule=pessimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; plain mean over classes",
+      "value": 0.8055555555555555
+    },
+    {
+      "name": "roc_auc,averaging=weighted,multiclass=one_vs_rest,tie_rule=pessimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; mean over classes weighted by their true row counts",
+      "value": 0.7916666666666666
+    },
+    {
+      "name": "roc_auc,averaging=micro,multiclass=one_vs_rest,tie_rule=pessimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "micro",
+        "multiclass": "one_vs_rest",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; counts or rows of all classes pooled first",
+      "value": 0.875
+    },
+    {
+      "name": "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=half",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "multiclass": "one_vs_one",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; plain mean over classes",
+      "value": 0.8333333333333334
+    },
+    {
+      "name": "roc_auc,averaging=weighted,multiclass=one_vs_one,tie_rule=half",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "multiclass": "one_vs_one",
+        "tie_rule": "half"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; mean over classes weighted by their true row counts",
+      "value": 0.8125
+    },
+    {
+      "name": "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=optimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "multiclass": "one_vs_one",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; plain mean over classes",
+      "value": 0.8333333333333334
+    },
+    {
+      "name": "roc_auc,averaging=weighted,multiclass=one_vs_one,tie_rule=optimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "multiclass": "one_vs_one",
+        "tie_rule": "optimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; mean over classes weighted by their true row counts",
+      "value": 0.8125
+    },
+    {
+      "name": "roc_auc,averaging=macro,multiclass=one_vs_one,tie_rule=pessimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "macro",
+        "multiclass": "one_vs_one",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; plain mean over classes",
+      "value": 0.8333333333333334
+    },
+    {
+      "name": "roc_auc,averaging=weighted,multiclass=one_vs_one,tie_rule=pessimistic",
+      "standard": true,
+      "choices": {
+        "averaging": "weighted",
+        "multiclass": "one_vs_one",
+        "tie_rule": "pessimistic"
+      },
+      "formula": "share of positive and negative pairs ranked rightly, ties counted as the tie_rule says; mean over classes weighted by their true row counts",
+      "value": 0.8125
+    }
+  ]
+}

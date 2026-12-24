@@ -1,0 +1,40 @@
+{
+  "tool": "metric_recompute_verifier",
+  "version": "0.1.0",
+  "verdict": "data_hash_mismatch",
+  "metric": "accuracy",
+  "claimed_value": 0.7,
+  "tolerance": 0.005,
+  "predictions_sha256": "6556cd30cd880fa62319317024ca059f967037b47af23e8d1990a5f2c4fae60a",
+  "rows": 10,
+  "classes": [
+    "0",
+    "1"
+  ],
+  "missing_fields": [],
+  "matching_variants": [
+    "accuracy"
+  ],
+  "verifying_variants": [
+    "accuracy"
+  ],
+  "notes": [],
+  "variants": [
+    {
+      "name": "accuracy",
+      "standard": true,
+      "choices": {},
+      "formula": "right rows divided by all rows",
+      "value": 0.7
+    },
+    {
+      "name": "accuracy,formula=balanced_accuracy",
+      "standard": false,
+      "choices": {
+        "formula": "balanced_accuracy"
+      },
+      "formula": "mean of the recall of each true class",
+      "value": 0.6666666666666667
+    }
+  ]
+}
