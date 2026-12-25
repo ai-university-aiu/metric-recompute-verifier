@@ -43,9 +43,11 @@ Predictions are CSV, JSON or Parquet with a `label` column and a `prediction` co
 | `underspecified` | a choice that changes the answer is missing, and is named | 1 |
 | `data_hash_mismatch` | the claim names different predictions | 1 |
 
+Naming `positive_class` names binary averaging, so `averaging` is not asked for again.
+
 Other exit codes: 2 configuration or schema error, 3 unreadable input or location, 4 internal error.
 
-Metrics: accuracy, precision, recall, f1, roc_auc, pr_auc. The claim fields and variants are listed in [the Specification](docs/2_Specification_v2.txt), and the JSON schemas are in `schemas/`.
+Metrics: accuracy, precision, recall, f1, roc_auc, pr_auc. The claim fields and variants are listed in [the Specification](docs/2_Specification_v3.txt), and the JSON schemas are in `schemas/`.
 
 ## Cloud storage (optional)
 
@@ -62,15 +64,15 @@ No cloud platform is claimed as supported, because no real cloud was used.
 
 ## Tests
 
-`cargo test` runs 35 tests. `cargo test --all-features` runs 41, of which 3 emulator tests only print a skip note unless `EMULATOR_TESTS=1`. All passed, and `cargo clippy --all-targets --all-features` reported no warnings. Expected values were worked by hand and were not compared with another metrics library.
+`cargo test` runs 36 tests. `cargo test --all-features` runs 42, of which 3 emulator tests only print a skip note unless `EMULATOR_TESTS=1`. All passed, and `cargo clippy --all-targets --all-features` reported no warnings. Expected values were worked by hand and the tests do not compare them with another metrics library. In a separate hand trial on real local files, scikit-learn's value was among the tool's variants in every case tried.
 
 ## Not built
 
-Regression, ranking and multilabel metrics, sample weights, a threshold search, a web service and client libraries. macOS and Windows are untested. See [Completion](docs/6_Completion_v2.txt).
+Regression, ranking and multilabel metrics, sample weights, a threshold search, a web service and client libraries. macOS and Windows are untested. See [Completion](docs/6_Completion_v3.txt).
 
 ## Documents
 
-[Definition](docs/1_Definition_v1.txt) · [Specification](docs/2_Specification_v2.txt) · [Pseudocode](docs/3_Pseudocode_v1.txt) · [Architecture](docs/4_Architecture_v1.txt) · [Refinement](docs/5_Refinement_v2.txt) · [Completion](docs/6_Completion_v2.txt) · [Demonstration](docs/7_Demonstration_v2.txt) · [Paper](paper/metric_recompute_verifier_paper_v1.txt)
+[Definition](docs/1_Definition_v1.txt) · [Specification](docs/2_Specification_v3.txt) · [Pseudocode](docs/3_Pseudocode_v2.txt) · [Architecture](docs/4_Architecture_v1.txt) · [Refinement](docs/5_Refinement_v3.txt) · [Completion](docs/6_Completion_v3.txt) · [Demonstration](docs/7_Demonstration_v2.txt) · [Paper](paper/metric_recompute_verifier_paper_v2.txt)
 
 Related work: mlscorecheck, AllMetrics, heri-stat and falsify each do a neighbouring job. The exact gap is recorded in [the Definition](docs/1_Definition_v1.txt).
 
