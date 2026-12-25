@@ -373,3 +373,38 @@ fn a_named_positive_class_names_binary_averaging() {
     // Require the other variant verdict - Purpose: The number is found, only under an averaging the claim rules out
     assert_eq!(other.verdict, "matches_other_variant");
 }
+
+// Declare the two column score table - Purpose: Shared by the tests below, each class scored by its own column
+const TWO_SCORE_COLUMNS: &str = "label,score_0,score_1\n0,0.90,0.1\n0,0.10,0.2\n1,0.80,0.8\n1,0.20,0.9\n";
+
+// Mark the test - Purpose: Let cargo run it
+#[test]
+// Define the hidden column test - Purpose: An independent review found a value verified only by a silent scored_class default
+fn an_unstated_scored_class_that_changes_the_answer_is_named() {
+    // Judge the dishonest claim - Purpose: 1.0 is only reached by negating class 1's column, never by reading class 0's own column
+    let report = judged(TWO_SCORE_COLUMNS, r#"{"metric":"roc_auc","value":1.0,"positive_class":"0"}"#);
+    // Require the verdict - Purpose: The hidden column choice is named, not silently verified
+    assert_eq!(report.verdict, "underspecified");
+    // Require the named field - Purpose: Only scored_class is missing
+    assert_eq!(report.missing_fields, vec!["scored_class".to_string()]);
+}
+
+// Mark the test - Purpose: Let cargo run it
+#[test]
+// Define the pinned column test - Purpose: Naming scored_class settles which real column is read
+fn a_stated_scored_class_reads_its_own_real_column() {
+    // Judge the true value from class 0's own column - Purpose: 0.5, confirmed by the tool's own machinery
+    assert_eq!(judged(TWO_SCORE_COLUMNS, r#"{"metric":"roc_auc","value":0.5,"positive_class":"0","scored_class":"0"}"#).verdict, "verified");
+    // Judge the same dishonest value with the column pinned - Purpose: 1.0 is still not reachable from class 0's own column
+    assert_ne!(judged(TWO_SCORE_COLUMNS, r#"{"metric":"roc_auc","value":1.0,"positive_class":"0","scored_class":"0"}"#).verdict, "verified");
+}
+
+// Mark the test - Purpose: Let cargo run it
+#[test]
+// Define the ordinary file test - Purpose: A genuine complementary pair must not be called underspecified
+fn a_genuine_complementary_pair_of_columns_is_not_underspecified() {
+    // Judge a file where score_1 is exactly one minus score_0 - Purpose: The usual well-posed export
+    let report = judged("label,score_0,score_1\n0,0.9,0.1\n0,0.6,0.4\n1,0.3,0.7\n1,0.2,0.8\n", r#"{"metric":"roc_auc","value":1.0,"positive_class":"0"}"#);
+    // Require no missing choice - Purpose: Either column gives the same ranking, so nothing hidden changes the answer
+    assert!(!report.missing_fields.contains(&"scored_class".to_string()), "{report:?}");
+}

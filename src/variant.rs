@@ -212,6 +212,8 @@ fn variant_binary_areas(table: &Table, metric: Metric, scores: &[f64], scored: u
         for (key, word, value) in variant_areas(metric, if index == scored { scores } else { &turned }, &positives) { list.push(variant_new(metric, true, &[("positive_class", class), (key, word)], value)); }
         // Conditional block: the other class with the unturned score is a known mistake - Purpose: It explains many wrong reports
         if index != scored { for (key, word, value) in variant_areas(metric, scores, &positives) { list.push(variant_new(metric, false, &[("positive_class", class), (key, word), ("source", "score_not_reoriented")], value)); } }
+        // Conditional block: the other class may have its own real column instead of a turned one - Purpose: The scored class choice decides which column is read, even when both exist
+        if index != scored && table.score.is_none() && let Some(own) = table.class_scores[index].as_deref() { for (key, word, value) in variant_areas(metric, own, &positives) { list.push(variant_new(metric, false, &[("positive_class", class), (key, word), ("source", "independent_score_column")], value)); } }
         // Conditional block: ranking from predicted labels is another known mistake - Purpose: Labels are not scores
         if let Some(predicted) = table.predicted.as_ref().filter(|_| metric == Metric::RocAuc) {
             // Score each row one or zero - Purpose: Predicted positive or not
