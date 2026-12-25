@@ -53,7 +53,7 @@ fn verdict_key(value: Option<f64>) -> String {
 }
 
 // Define a function finding the choices that change the answer and were not stated - Purpose: The underspecified gate
-pub fn verdict_missing_fields(table: &Table, claim: &Claim, agreeing: &[&Variant]) -> Vec<String> {
+pub fn verdict_missing_fields(table: &Table, claim: &Claim, agreeing: &[&Variant], variants: &[Variant]) -> Vec<String> {
     // Prepare the list - Purpose: Collect field names
     let mut missing = BTreeSet::new();
     // Conditional block: compare averaging groups as whole sets - Purpose: Averagings differ in their other choices
@@ -78,6 +78,16 @@ pub fn verdict_missing_fields(table: &Table, claim: &Claim, agreeing: &[&Variant
     }
     // Require a threshold when predictions must come from scores - Purpose: There are endless thresholds
     if claim.metric.metric_uses_labels() && claim.threshold.is_none() && table.predicted.is_none() { missing.insert("threshold"); }
+    // Conditional block: compare a negated reading against the other class's own real column - Purpose: scored_class is not a claim choice, so the per-field loop above cannot see it
+    if claim.scored_class.is_none() {
+        // Loop block: for each agreeing reading, find its real-column alternative - Purpose: Same positive class and tie rule, a genuinely different source
+        for item in agreeing.iter().filter(|item| item.choices.contains_key("positive_class")) {
+            // Find the alternative sharing every other choice - Purpose: Only the column read differs
+            if let Some(alternative) = variants.iter().find(|other| other.choices.get("source").is_some_and(|source| source == "independent_score_column") && item.choices.iter().filter(|(key, _)| key.as_str() != "source").all(|(key, word)| other.choices.get(key).is_some_and(|have| have == word)))
+                // Report the choice only when the two readings truly disagree - Purpose: A genuine complement gives the same answer either way
+                && verdict_key(item.value) != verdict_key(alternative.value) { missing.insert("scored_class"); }
+        }
+    }
     // Return the names in order - Purpose: Deterministic output
     missing.into_iter().map(str::to_string).collect()
 }
@@ -97,7 +107,7 @@ pub fn verdict_check(table: &Table, claim: &Claim) -> Outcome<Report> {
     // Keep the standard variants that contradict nothing stated or implied - Purpose: The claim as written
     let agreeing: Vec<&Variant> = variants.iter().filter(|item| item.standard && claim.choices.iter().all(|(key, word)| item.choices.get(key).is_none_or(|have| have == word)) && (!implied_binary || item.choices.get("averaging").is_none_or(|have| have == "binary"))).collect();
     // Find the missing choices - Purpose: The gate
-    let missing = verdict_missing_fields(table, claim, &agreeing);
+    let missing = verdict_missing_fields(table, claim, &agreeing, &variants);
     // Collect all matching names - Purpose: List every explanation
     let matching: Vec<String> = variants.iter().filter(matches).map(|item| item.name.clone()).collect();
     // Collect the agreeing matches - Purpose: What can verify the claim

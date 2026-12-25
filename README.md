@@ -64,7 +64,7 @@ No cloud platform is claimed as supported, because no real cloud was used.
 
 ## Tests
 
-`cargo test` runs 40 tests. `cargo test --all-features` runs 46, of which 3 emulator tests only print a skip note unless `EMULATOR_TESTS=1`. All passed, and `cargo clippy --all-targets --all-features` reported no warnings. Expected values were worked by hand and the tests do not compare them with another metrics library. In a separate hand trial on real local files, scikit-learn's value was among the tool's variants in every case tried.
+`cargo test` runs 43 tests. `cargo test --all-features` runs 49, of which 3 emulator tests only print a skip note unless `EMULATOR_TESTS=1`. All passed, and `cargo clippy --all-targets --all-features` reported no warnings. Expected values were worked by hand and the tests do not compare them with another metrics library. In a separate hand trial on real local files, scikit-learn's value was among the tool's variants in every case tried.
 
 ## Not built
 
