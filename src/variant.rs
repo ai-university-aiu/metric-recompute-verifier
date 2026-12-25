@@ -177,6 +177,16 @@ fn variant_label_sources(table: &Table, metric: Metric, options: &Options, notes
         }
         // Keep the column as an alternative when a threshold was stated - Purpose: It may disagree with the threshold
         if let Some(column) = &table.predicted { list.extend(label_metrics_variants(metric, &table.classes, &table.labels, column).into_iter().map(|item| { let mut item = item.variant_with("source", "prediction_column"); item.standard = false; item })); }
+        // Conditional block: the other class may have its own real column instead of a turned one - Purpose: The scored class choice decides which column is read, even when both exist, the same hazard already covered for roc_auc and pr_auc
+        if table.score.is_none() && table.classes.len() == 2 && let Some(own) = table.class_scores[1 - scored].as_deref() {
+            // Loop block: for each rule, predict from the other class's own column and count - Purpose: Both conventions, the same as the scored column above
+            for (rule, strict) in [("greater_or_equal", false), ("greater", true)] {
+                // Predict the other class above the threshold, otherwise the scored one - Purpose: A high value in its own column means that class, not the scored one
+                let predicted: Vec<usize> = own.iter().map(|&score| if score > threshold || (!strict && score == threshold) { 1 - scored } else { scored }).collect();
+                // Add the variants of this rule - Purpose: Tagged as the independent column, never the default reading
+                list.extend(label_metrics_variants(metric, &table.classes, &table.labels, &predicted).into_iter().map(|item| { let mut item = item.variant_with("threshold_rule", rule).variant_with("source", "independent_score_column"); item.standard = false; item }));
+            }
+        }
     // Otherwise take the other branch - Purpose: Cover the remaining case
     } else {
         // Require the prediction column - Purpose: There is no other way to predict labels

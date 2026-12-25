@@ -408,3 +408,37 @@ fn a_genuine_complementary_pair_of_columns_is_not_underspecified() {
     // Require no missing choice - Purpose: Either column gives the same ranking, so nothing hidden changes the answer
     assert!(!report.missing_fields.contains(&"scored_class".to_string()), "{report:?}");
 }
+
+// Mark the test - Purpose: Let cargo run it
+#[test]
+// Define the hidden column test for a threshold metric - Purpose: A third independent review found the same hazard left open for accuracy, precision, recall, and f1
+fn an_unstated_scored_class_that_changes_a_threshold_metric_is_named() {
+    // Judge the dishonest accuracy claim - Purpose: 1.0 is only reached by the default column, never by class 0's own column
+    let accuracy = judged(TWO_SCORE_COLUMNS, r#"{"metric":"accuracy","value":1.0,"threshold":0.5}"#);
+    // Require the named field - Purpose: Accuracy has no positive_class choice, yet the hidden column still changes the answer
+    assert_eq!(accuracy.missing_fields, vec!["scored_class".to_string()], "{accuracy:?}");
+    // Judge the dishonest f1 claim on the same file - Purpose: The same hazard, a metric with a positive_class choice this time
+    let f1 = judged(TWO_SCORE_COLUMNS, r#"{"metric":"f1","value":1.0,"threshold":0.5}"#);
+    // Require the named field - Purpose: Still caught, now through the positive_class comparison
+    assert_eq!(f1.missing_fields, vec!["scored_class".to_string()], "{f1:?}");
+}
+
+// Mark the test - Purpose: Let cargo run it
+#[test]
+// Define the pinned column test for a threshold metric - Purpose: Naming scored_class settles which real column a threshold metric reads too
+fn a_stated_scored_class_reads_its_own_real_column_for_a_threshold_metric() {
+    // Judge the true accuracy from class 0's own column - Purpose: 0.5, confirmed by the tool's own machinery
+    assert_eq!(judged(TWO_SCORE_COLUMNS, r#"{"metric":"accuracy","value":0.5,"threshold":0.5,"scored_class":"0"}"#).verdict, "verified");
+    // Judge the same dishonest value with the column pinned - Purpose: 1.0 is still not reachable from class 0's own column
+    assert_ne!(judged(TWO_SCORE_COLUMNS, r#"{"metric":"accuracy","value":1.0,"threshold":0.5,"scored_class":"0"}"#).verdict, "verified");
+}
+
+// Mark the test - Purpose: Let cargo run it
+#[test]
+// Define the ordinary file test for a threshold metric - Purpose: A genuine complementary pair must not be called underspecified for accuracy either
+fn a_genuine_complementary_pair_of_columns_is_not_underspecified_for_a_threshold_metric() {
+    // Judge a file where score_1 is exactly one minus score_0 - Purpose: The usual well-posed export
+    let report = judged("label,score_0,score_1\n0,0.9,0.1\n0,0.6,0.4\n1,0.3,0.7\n1,0.2,0.8\n", r#"{"metric":"accuracy","value":1.0,"threshold":0.5}"#);
+    // Require no missing choice - Purpose: Either column gives the same predictions, so nothing hidden changes the answer
+    assert!(!report.missing_fields.contains(&"scored_class".to_string()), "{report:?}");
+}
