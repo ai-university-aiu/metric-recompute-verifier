@@ -92,8 +92,10 @@ pub fn verdict_check(table: &Table, claim: &Claim) -> Outcome<Report> {
     for key in claim.choices.keys() { if !variants.iter().any(|item| item.choices.contains_key(key)) { notes.push(format!("the claim field {key} does not change anything for this data")); } }
     // Test one variant against the number - Purpose: Within the tolerance
     let matches = |item: &&Variant| item.value.is_some_and(|value| (value - claim.value).abs() <= claim.tolerance + VERDICT_NOISE);
-    // Keep the standard variants that contradict nothing stated - Purpose: The claim as written
-    let agreeing: Vec<&Variant> = variants.iter().filter(|item| item.standard && claim.choices.iter().all(|(key, word)| item.choices.get(key).is_none_or(|have| have == word))).collect();
+    // Notice a named positive class that implies binary averaging - Purpose: No other averaging has a positive class
+    let implied_binary = claim.choices.contains_key("positive_class") && !claim.choices.contains_key("averaging") && variants.iter().any(|item| item.choices.get("averaging").is_some_and(|word| word == "binary"));
+    // Keep the standard variants that contradict nothing stated or implied - Purpose: The claim as written
+    let agreeing: Vec<&Variant> = variants.iter().filter(|item| item.standard && claim.choices.iter().all(|(key, word)| item.choices.get(key).is_none_or(|have| have == word)) && (!implied_binary || item.choices.get("averaging").is_none_or(|have| have == "binary"))).collect();
     // Find the missing choices - Purpose: The gate
     let missing = verdict_missing_fields(table, claim, &agreeing);
     // Collect all matching names - Purpose: List every explanation

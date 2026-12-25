@@ -359,3 +359,17 @@ fn cell_count_class_length_and_expansion_are_limited() {
     // Require the file to be small and refused - Purpose: Expansion is capped
     assert!(file.len() < 2_000_000 && predictions_parse(&file, "a.parquet").expect_err("expansion").message.contains("expands"), "{}", file.len());
 }
+
+// Mark the test - Purpose: Let cargo run it
+#[test]
+// Define the named positive class test - Purpose: Only binary averaging has a positive class, so naming one names the averaging
+fn a_named_positive_class_names_binary_averaging() {
+    // Judge a claim that names the class and not the averaging - Purpose: The statement is complete
+    let report = judged(TEN_ROWS, r#"{"metric":"f1","value":0.571,"positive_class":1}"#);
+    // Require no missing choice - Purpose: Neither averaging nor formula can change the answer
+    assert_eq!((report.verdict.as_str(), report.missing_fields.len()), ("verified", 0));
+    // Judge the mean over both classes under the same words - Purpose: A macro number is not the number of one class
+    let other = judged(TEN_ROWS, r#"{"metric":"f1","value":0.670,"positive_class":1}"#);
+    // Require the other variant verdict - Purpose: The number is found, only under an averaging the claim rules out
+    assert_eq!(other.verdict, "matches_other_variant");
+}
