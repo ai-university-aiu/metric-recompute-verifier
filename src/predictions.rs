@@ -145,6 +145,47 @@ fn predictions_read_json(bytes: &[u8]) -> Outcome<Columns> {
     Ok(columns)
 }
 
+// Define a function writing a fixed point number as text - Purpose: A decimal column holds a whole number and a scale
+fn predictions_decimal_text(bytes: &[u8], scale: i32) -> Option<String> {
+    // Accept up to sixteen bytes and a sensible scale - Purpose: Wider numbers are refused when the column is used
+    if bytes.is_empty() || bytes.len() > 16 || !(0..=38).contains(&scale) { return None; }
+    // Start from the sign of the first byte - Purpose: The bytes are a signed number, most significant first
+    let start: i128 = if bytes[0] & 0x80 == 0 { 0 } else { -1 };
+    // Take in the bytes one by one - Purpose: Build the whole number
+    let number = bytes.iter().fold(start, |number, &byte| (number << 8) | i128::from(byte));
+    // Write the digits with at least one before the point - Purpose: Small numbers need leading zeros
+    let mut digits = format!("{:0>width$}", number.unsigned_abs(), width = scale as usize + 1);
+    // Conditional block: place the point - Purpose: A scale of zero has none
+    if scale > 0 { digits.insert(digits.len() - scale as usize, '.'); }
+    // Return the text with its sign - Purpose: The exact value
+    Some(if number < 0 { format!("-{digits}") } else { digits })
+}
+
+// Define a function giving the truth value a class name stands for - Purpose: Data frames write True, true or TRUE
+fn predictions_truth_word(name: &str) -> Option<bool> {
+    // Choose by the written word - Purpose: Only the three usual spellings
+    match name { "True" | "true" | "TRUE" => Some(true), "False" | "false" | "FALSE" => Some(false), _ => None }
+}
+
+// Define a function giving another class name the style of the labels - Purpose: True and 1 are one class, as in the usual libraries
+fn predictions_like_labels(name: String, labels: &[String]) -> String {
+    // Conditional block: numbered labels turn a truth word into its number - Purpose: One is true and zero is false
+    if labels.iter().all(|label| label == "0" || label == "1") {
+        // Return the number or the name - Purpose: Other names stay
+        return predictions_truth_word(&name).map_or(name, |truth| u8::from(truth).to_string());
+    }
+    // Keep the name unless every label is a truth word and it is a number for one - Purpose: No guessing
+    if !(labels.iter().all(|label| predictions_truth_word(label).is_some()) && (name == "0" || name == "1")) { return name; }
+    // Note the wanted value - Purpose: One is true
+    let wanted = name == "1";
+    // Use a label of that value when one exists - Purpose: The exact spelling of the file
+    if let Some(label) = labels.iter().find(|label| predictions_truth_word(label) == Some(wanted)) { return label.clone(); }
+    // Write the missing word in the style of the first label - Purpose: All labels may share one value
+    let word = if wanted { "true" } else { "false" };
+    // Choose the letter case - Purpose: Match the file
+    match labels.first().map(String::as_str) { Some("True" | "False") => if wanted { "True" } else { "False" }.to_string(), Some("TRUE" | "FALSE") => word.to_uppercase(), _ => word.to_string() }
+}
+
 // Define a function reading a Parquet file - Purpose: The third input format
 fn predictions_read_parquet(bytes: &[u8]) -> Outcome<Columns> {
     // Import the reader parts - Purpose: Row by row reading needs no other library
@@ -201,6 +242,10 @@ fn predictions_read_parquet(bytes: &[u8]) -> Outcome<Columns> {
                 Field::Float(number) => Some(f64::from(*number).to_string()),
                 // Arm for double precision - Purpose: Shortest exact text
                 Field::Double(number) => Some(number.to_string()),
+                // Arm for half precision - Purpose: Widen exactly so the value is unchanged
+                Field::Float16(number) => Some(f64::from(*number).to_string()),
+                // Arm for fixed point - Purpose: Database exports store scores this way
+                Field::Decimal(number) => Some(predictions_decimal_text(number.data(), number.scale()).unwrap_or_else(|| "\u{0}unsupported".to_string())),
                 // Arm for the rest - Purpose: Dates, bytes and containers are refused when the column is used
                 _ => Some("\u{0}unsupported".to_string()),
             };
@@ -263,8 +308,8 @@ pub fn predictions_parse(bytes: &[u8], name: &str) -> Outcome<Table> {
     let labels: Vec<String> = predictions_texts(&columns, label_index)?.into_iter().map(predictions_class_name).collect();
     // Require rows - Purpose: A metric of nothing is meaningless
     if labels.is_empty() { return Err(error_model_configuration("predictions: the file has no rows")); }
-    // Read the predictions when present - Purpose: Canonical names
-    let predicted: Option<Vec<String>> = match position("prediction") { Some(index) => Some(predictions_texts(&columns, index)?.into_iter().map(predictions_class_name).collect()), None => None };
+    // Read the predictions when present - Purpose: Canonical names in the style of the labels
+    let predicted: Option<Vec<String>> = match position("prediction") { Some(index) => Some(predictions_texts(&columns, index)?.into_iter().map(|text| predictions_like_labels(predictions_class_name(text), &labels)).collect()), None => None };
     // Collect the class names - Purpose: From labels and predictions
     let mut names: BTreeSet<String> = labels.iter().cloned().chain(predicted.iter().flatten().cloned()).collect();
     // Read the score column when present - Purpose: Finite numbers
@@ -276,7 +321,7 @@ pub fn predictions_parse(bytes: &[u8], name: &str) -> Outcome<Table> {
         // Skip the three fixed names - Purpose: Already read
         if ["label", "prediction", "score"].contains(&column.as_str()) { continue; }
         // Find the class of a score column - Purpose: The name after the prefix
-        match column.strip_prefix("score_").map(predictions_class_name) {
+        match column.strip_prefix("score_").map(|suffix| predictions_like_labels(predictions_class_name(suffix), &labels)) {
             // Arm for a known class - Purpose: Read its scores
             Some(class) if names.contains(&class) => { if scored.insert(class, predictions_numbers(&columns, index)?).is_some() { return Err(error_model_configuration("predictions: two score columns name one class")); } }
             // Arm for anything else - Purpose: Report it as unused

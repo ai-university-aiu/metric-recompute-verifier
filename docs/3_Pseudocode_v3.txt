@@ -1,0 +1,225 @@
+3_Pseudocode_v1.txt
+
+Repository: metric-recompute-verifier - Version 3 - 2026-12-25
+
+What changed in version 3: a second trial with Parquet files written by pyarrow 27.0.0 found that half precision and decimal columns were refused and that truth labels against 0 and 1 predictions were counted as four classes, and the two functions at the end of this document were added.
+
+What changed in version 2: a named positive class now implies binary averaging.
+
+PSEUDOCODE
+
+This document gives the algorithm of every command and gate in English Readable Code (ERC), which is a formal notation that expresses logic as structured English sentences.
+
+It is a stand-alone ERC specification, so it carries no Purpose clauses and no real programming-language code, and every function name begins with the name of the module that owns it.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+If arguments do not form a known command, then return exit code two to the calling function.
+
+If the command name is equal to self_test, then call the function self_test_run and return its exit code to the calling function.
+
+Call the function storage_adapter_read_bytes with the predictions location and a limit of 64 MiB and store the result in prediction_bytes.
+
+If the location cannot be read, then return exit code three to the calling function.
+
+Call the function predictions_parse with prediction_bytes and the file name ending and store the result in table.
+
+If table is a schema error, then return exit code two to the calling function.
+
+If the command name is equal to check, then call the function claim_parse with the claim bytes and then call the function verdict_check with table and claim.
+
+Otherwise, call the function variant_enumerate with table, the metric and the options.
+
+Write the report in the chosen format and return exit code zero when the verdict is verified or the command is variants, and exit code one otherwise.
+
+End the function definition.
+
+ENUMERATING VARIANTS
+
+Define a function called variant_enumerate with parameters table, metric and options that performs the following operations:
+
+Create a list variable called variants with initial value empty list.
+
+If metric is accuracy, precision, recall or f1, then perform the following operations:
+
+Call the function label_metric_prediction_sources with table and options and store the result in sources.
+
+For each source in sources, call the function label_metric_variants with table, source and metric and add the results to variants.
+
+End the conditional block.
+
+Otherwise, call the function score_metric_variants with table, metric and options and add the results to variants.
+
+Return variants to the calling function.
+
+End the function definition.
+
+Define a function called label_metric_prediction_sources with parameters table and options that performs the following operations:
+
+Create a list variable called sources with initial value empty list.
+
+If options name a threshold and table has a score column and two classes, then add one source for each threshold rule to sources, each predicting the scored class when the score passes the threshold, and mark it as standard.
+
+If table has a prediction column, then add it to sources, marked as an alternative when a threshold was named and as standard otherwise.
+
+If sources is empty and table has a score column and two classes, then add one source for each threshold rule at 0.5, marked as standard.
+
+If sources is empty, then return a schema error to the calling function.
+
+Return sources to the calling function.
+
+End the function definition.
+
+Define a function called label_metric_variants with parameters table, source and metric that performs the following operations:
+
+Count for each class the true positives, false positives and false negatives of source.
+
+If metric is accuracy, then return the share of correct rows as the standard variant and the mean recall over the true classes as the alternative variant called balanced_accuracy.
+
+For each zero_division choice in zero, one and excluded, perform the following operations:
+
+Compute precision, recall and F1 for each class, where F1 is twice the true positives divided by the sum of twice the true positives, the false positives and the false negatives.
+
+Add one binary variant for each class as positive class.
+
+Add one micro variant computed from the counts summed over all classes.
+
+Add one macro variant and one weighted variant as the mean of the class values, leaving out undefined values under the excluded choice.
+
+If metric is f1, then add one macro variant and one weighted variant computed as the harmonic mean of the averaged precision and the averaged recall.
+
+End the loop.
+
+Keep the zero_division name only on variants whose value differs between the three choices, and remove repeats of the others.
+
+Return the variants to the calling function.
+
+End the function definition.
+
+Define a function called score_metric_roc_auc with parameters scores, positives and tie_rule that performs the following operations:
+
+Sort the rows by score.
+
+For each group of equal scores, count the positive rows and the negative rows in the group.
+
+Add to total the positive count times the number of negative rows with a lower score.
+
+Add to total the positive count times the negative count times the credit of tie_rule, where the credit is one half, one or zero.
+
+If there are no positive rows or no negative rows, then return undefined to the calling function.
+
+Return total divided by the positive count times the negative count.
+
+End the function definition.
+
+Define a function called score_metric_precision_recall_area with parameters scores, positives and formula that performs the following operations:
+
+If there are no positive rows, then return undefined to the calling function.
+
+Set previous_recall to zero and previous_precision to one.
+
+For each distinct score from the highest to the lowest, compute recall and precision of all rows at or above that score.
+
+If formula is average_precision, then add the change in recall times precision to total.
+
+Otherwise, add the change in recall times the mean of precision and previous_precision to total.
+
+Return total to the calling function.
+
+End the function definition.
+
+Define a function called score_metric_variants with parameters table, metric and options that performs the following operations:
+
+If table has two classes and a score column, then perform the following operations:
+
+For each class as positive class, turn the score around by negating it when the positive class is not the scored class, and compute every tie rule or formula as standard variants.
+
+For the class that is not the scored class, also compute with the score not turned around, as alternative variants.
+
+If table has a prediction column and metric is roc_auc, then compute ROC AUC with the predicted labels as scores, as alternative variants.
+
+End the conditional block.
+
+Otherwise, if table has a score_ column for every class, then perform the following operations:
+
+Compute each class against all others and average by macro and by weighted, and pool all class and row pairs for micro, all as one_vs_rest.
+
+If metric is roc_auc, then for each pair of classes average the two directed values over the rows of that pair, and average the pairs by macro and by weighted share of rows, as one_vs_one.
+
+End the conditional block.
+
+Otherwise, return a schema error to the calling function.
+
+Return the variants to the calling function.
+
+End the function definition.
+
+THE VERDICT
+
+Define a function called verdict_check with parameters table and claim that performs the following operations:
+
+If claim names a predictions hash that differs from the hash of table, then set verdict to data_hash_mismatch.
+
+Call the function variant_enumerate with table and claim and store the result in variants.
+
+Set matching to the variants whose value is defined and differs from the claimed value by no more than the tolerance.
+
+Set agreeing to the standard variants that contradict no field named in claim.
+
+If claim names positive_class and no averaging, and some variant has binary averaging, then remove from agreeing every variant that has another averaging.
+
+Call the function verdict_missing_fields with table, claim and agreeing and store the result in missing_fields.
+
+If verdict is not set, then perform the following operations:
+
+If missing_fields is not empty, then set verdict to underspecified.
+
+Else if matching and agreeing share a variant, then set verdict to verified.
+
+Else if matching is not empty, then set verdict to matches_other_variant.
+
+Otherwise, set verdict to no_variant_matches.
+
+End the conditional block.
+
+Return the report to the calling function.
+
+End the function definition.
+
+Define a function called verdict_missing_fields with parameters table, claim and agreeing that performs the following operations:
+
+Create a list variable called missing with initial value empty list.
+
+For each field in averaging and multiclass that claim does not name, group the values in agreeing by the choice of that field, and add the field to missing when the groups differ.
+
+For each field in positive_class, threshold_rule, tie_rule, formula and zero_division that claim does not name, group the variants of agreeing that are equal in every other choice, and add the field to missing when any group holds two different values.
+
+If claim names no threshold and table has no prediction column and the metric uses predicted labels, then add threshold to missing.
+
+Return missing to the calling function.
+
+End the function definition.
+
+Define a function called predictions_decimal_text with parameters bytes and scale that performs the following operations:
+
+If bytes is empty or longer than sixteen, or scale is below 0 or above 38, then return nothing to the calling function.
+
+Read bytes as one signed whole number with the most significant byte first and store the result in number.
+
+Write the digits of number with a decimal point placed scale digits from the right, and a minus sign when number is negative.
+
+Return the text to the calling function.
+
+End the function definition.
+
+Define a function called predictions_like_labels with parameters name and labels that performs the following operations:
+
+If every label is 0 or 1 and name is a truth word, then return 1 for true and 0 for false.
+
+If every label is a truth word and name is 0 or 1, then return the label spelling of the matching truth value.
+
+Otherwise return name unchanged.
+
+End the function definition.
