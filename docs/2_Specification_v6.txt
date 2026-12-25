@@ -1,0 +1,175 @@
+2_Specification_v5.txt
+
+Repository: metric-recompute-verifier - Version 6 - 2026-12-25
+
+WHAT CHANGED IN THIS VERSION
+
+Version 5: an independent review found that two per-class score columns on a two class file let a claim verify from a column its own positive_class never named, because the scored class choice is not a claim.choices field and so the per-field gate could never see it. A dedicated comparison against the other class's own column, when both exist, now names scored_class as missing whenever it would change the answer.
+
+Version 6: a third independent review found that version 5's fix only generated the other class's own-column alternative for roc_auc and pr_auc; a threshold metric (accuracy, precision, recall, f1) never had that alternative built for it at all, so the same hidden default could still silently verify a claim. The alternative is now built for threshold metrics too, and the comparison that finds it is no longer limited to variants that carry a positive_class choice, since accuracy has none.
+
+SPECIFICATION
+
+This document is the Product Requirements Document of metric-recompute-verifier at version 0.1.0.
+
+COMMANDS
+
+• metric_recompute_verifier check --predictions LOCATION --claim LOCATION [--output_format json or text] [--out LOCATION]
+
+• metric_recompute_verifier variants --predictions LOCATION --metric NAME [--threshold NUMBER] [--scored_class NAME] [--output_format json or text] [--out LOCATION]
+
+• metric_recompute_verifier self_test
+
+A location is a local path, or a gs://, s3:// or abfss:// address when the program is built with the cloud_storage feature.
+
+The setting STORAGE_EMULATOR_HOST, used for testing with a local Google storage emulator, is accepted only for an address on this computer.
+
+EXIT CODES
+
+• 0 success.
+
+• 1 a finding or failed gate.
+
+• 2 configuration or schema error, including a wrong command line.
+
+• 3 unreadable input or location.
+
+• 4 internal error.
+
+A predictions file that cannot be decoded, such as broken JSON, a ragged CSV row or a damaged Parquet file, exits with 3, and a decoded file with wrong content exits with 2.
+
+A claim that is not well formed exits with 2.
+
+THE PREDICTIONS FILE
+
+The file is comma separated values (CSV), a JavaScript Object Notation (JSON) array of flat objects, or Parquet, chosen by the file name ending .csv, .json or .parquet.
+
+• Column label is required and holds the true class.
+
+• Column prediction holds the predicted class.
+
+• Column score holds a number that is higher when the scored class is more likely.
+
+• Columns named score_ followed by a class name hold one score per class when there are more than two classes.
+
+• At least one of prediction, score or the score_ columns must be present.
+
+• Any other column is named in the report notes and is not used.
+
+Class names are compared as text, and a whole number written as 1 or 1.0 is the same class.
+
+When every label is 0 or 1, a truth word (True, true, TRUE, False, false, FALSE) in the prediction column or a score column name means 1 or 0, and when every label is a truth word, 0 and 1 there mean false and true.
+
+Parquet number columns may be whole, single, double, half precision, or decimal of up to 38 digits, and Parquet pages may be uncompressed or compressed with Snappy, gzip or Zstandard; Brotli and LZ4 are not supported and are refused with exit code 3.
+
+The scored class is the class that the score column is about, and it is the greater of the two class names unless the claim or the command names another.
+
+With more than two classes a column named score is not used, and the report says so.
+
+THE CLAIM FILE
+
+The claim is one flat JSON object.
+
+• metric is required: accuracy, precision, recall, f1, roc_auc or pr_auc.
+
+• value is required and is a number from zero to one written without an exponent.
+
+• averaging: binary, micro, macro or weighted.
+
+• positive_class: the class counted as positive.
+
+• threshold: the score at which the scored class is predicted.
+
+• threshold_rule: greater_or_equal or greater.
+
+• tie_rule: half, optimistic or pessimistic, meaning how a tie between a positive score and a negative score is counted in ROC AUC.
+
+• formula: mean_of_class_scores or score_of_class_means for macro and weighted F1, and average_precision or trapezoid for pr_auc.
+
+• zero_division: zero, one or excluded, meaning what a ratio with nothing to divide by becomes.
+
+• multiclass: one_vs_rest or one_vs_one.
+
+• scored_class: the class the score column is about.
+
+• tolerance: the largest accepted difference, from zero to 0.05.
+
+• predictions_sha256: the Secure Hash Algorithm 256 (SHA-256) code of the predictions file.
+
+• stated_tool: free text naming the tool the author used, recorded and not used.
+
+An unknown field, an unknown value, a repeated key or a nested value is a schema error.
+
+THE TOLERANCE
+
+When the claim gives no tolerance, it is half of one unit of the last decimal place written in value, and never more than 0.005.
+
+A small allowance of one part in one billion is added for floating point rounding.
+
+THE VARIANTS
+
+A standard variant is a documented convention for the named metric.
+
+An alternative variant is a different quantity that is sometimes reported under the same name: balanced accuracy, ROC AUC computed from predicted labels instead of scores, a score column not turned around for the other positive class, and the prediction column when the claim states a threshold.
+
+For binary averaging each class is tried as the positive class.
+
+The threshold of a variant is the claimed threshold, or 0.5 when predictions must come from scores and the claim names none.
+
+THE VERDICTS
+
+• verified - the claim names every choice that matters and a standard variant that agrees with the claim reproduces the value.
+
+• matches_other_variant - the value is reproduced only by a variant that disagrees with the claim or is an alternative.
+
+• no_variant_matches - no known variant reproduces the value.
+
+• underspecified - a choice that changes the answer is not named in the claim, or a needed threshold is absent.
+
+• data_hash_mismatch - the claim names a predictions hash that differs from the file.
+
+A NAMED POSITIVE CLASS
+
+A claim that names positive_class and no averaging is read as binary averaging when the data has binary variants, because no other averaging has a positive class. So averaging is not reported as missing, and a number that only another averaging gives is matches_other_variant.
+
+Only verified exits with 0, and every other verdict exits with 1.
+
+The report lists all matching variants, every variant and its value, the missing fields, the tolerance used, the hash of the predictions, the row count, the classes and the notes.
+
+FUNCTIONAL REQUIREMENTS
+
+• requirement_recompute (Must have, traces to principle_name_every_choice, checked by acceptance_hand_vectors).
+
+• requirement_verdicts (Must have, traces to principle_no_match_is_not_wrong, checked by acceptance_each_verdict).
+
+• requirement_underspecified_gate (Must have, traces to principle_no_hidden_default, checked by acceptance_missing_fields). This covers the scored class choice: when a two class file carries a real score column for each class, a claim that does not name scored_class is underspecified whenever reading the other class's own column, instead of negating the chosen one, would give a different answer.
+
+• requirement_three_formats (Must have, traces to principle_same_input_same_answer, checked by acceptance_format_equality).
+
+• requirement_self_test (Should have, included, traces to principle_same_input_same_answer, checked by acceptance_self_test).
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• requirement_determinism (Must have, checked by acceptance_identical_bytes).
+
+• requirement_limits (Must have): predictions files up to 64 MiB, up to 1000000 rows, up to 10000000 cells (rows times columns), up to 100 classes, class names up to 256 bytes, up to 64 columns beyond the class score columns, Parquet text expanding to at most 256 MiB, and claim files up to 64 KiB.
+
+• requirement_portability (Must have): the default build is local only and open source, and the optional cloud_storage feature reads and writes gs://, s3:// and abfss:// locations.
+
+• requirement_comments (Must have): all code follows the English Readable Code (ERC) specification.
+
+• requirement_independence (Must have): no code is shared with another tool.
+
+WON'T HAVE THIS TIME
+
+• Regression metrics, ranking metrics, multilabel data and sample weights.
+
+• A search over every possible threshold.
+
+• A web service and client libraries for other languages.
+
+OPEN QUESTIONS FOR THE OWNER, WITH THE DEFAULT TAKEN
+
+• Should the tool be offered to the AllMetrics project as a verify mode instead? Default: build it as a thin separate tool, as the Owner approved.
+
+• Should the default tolerance follow the written decimals? Default: yes, capped at 0.005.
