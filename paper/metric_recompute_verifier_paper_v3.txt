@@ -1,0 +1,107 @@
+Metric Recompute Verifier: Naming the Hidden Choice Behind a Reported Model Score
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+ABSTRACT
+
+A reported model score such as macro F1 0.678 hides several choices, and without them the number cannot be checked.
+
+This paper announces metric_recompute_verifier, a small open source command line tool that reads stored predictions and a written claim, recomputes the claimed metric under each variant it knows, names the variants that reproduce the number, and fails when none do or when the claim leaves out a choice that changes the answer.
+
+F1 is a blend of precision, the share of positive calls that are right, and recall, the share of true positives that are found.
+
+THE PROBLEM
+
+Scores can be averaged over classes in several ways.
+
+Opitz and Burst showed in "Macro F1 and Macro F1" that two formulas both called macro F1 can differ greatly.
+
+The Area Under the Receiver Operating Characteristic Curve (ROC AUC) is the share of pairs of one positive and one negative example that the scores put in the right order, and a tie between two scores can be counted as half, as won or as lost.
+
+The area under the precision-recall curve can be a step sum or a sum of trapezoids.
+
+A threshold turns a score into a yes or no answer, and the positive class says which answer is counted.
+
+THE GAP AND RELATED WORK
+
+The prior-art search of 2026-12-24 found neighbouring tools.
+
+mlscorecheck checks whether reported scores are consistent with class counts and does not read predictions.
+
+AllMetrics computes many metrics from Python and documents no comparison with a claim.
+
+heri-stat prints precision, recall and F1 from files and compares nothing with a claim.
+
+falsify locks a claim by a hash and compares an observed value supplied by the user.
+
+The search found no free tool that matches a claim to the variant that produced it, and this finding is of medium confidence because searches cannot prove absence.
+
+HOW THE TOOL WORKS
+
+The predictions are a table in comma separated values (CSV), JavaScript Object Notation (JSON) or Parquet form.
+
+The claim is a flat JSON object that names the metric, the value and the choices.
+
+The tool enumerates variants, where a variant is one exact way of computing with every choice fixed.
+
+Standard variants are documented conventions, and alternative variants are known mistakes or different quantities, such as balanced accuracy reported as accuracy or a score column not turned around for the other positive class.
+
+Only a standard variant that agrees with the claim can verify it.
+
+A choice is called missing when two standard variants that differ only in that choice give different values on this data, so a tie rule is asked for only when ties change the result.
+
+Naming a positive class counts as naming binary averaging, because no other averaging has a positive class.
+
+A threshold is asked for whenever predicted classes must be made from scores.
+
+The accepted difference is half a unit of the last decimal place written in the claim, at most 0.005, unless the claim sets its own.
+
+The verdicts are verified, matches_other_variant, no_variant_matches, underspecified and data_hash_mismatch.
+
+A number that nothing reproduces is reported as unmatched and never as wrong.
+
+A WORKED EXAMPLE
+
+Ten rows hold four positive examples, of which two are found, and one negative example is called positive.
+
+F1 of the positive class is 4/7, the mean of the two class F1 values is 61/91, and the harmonic mean of the averaged precision and the averaged recall is 2436/3591.
+
+A claim of macro F1 0.678 that names no formula is underspecified, and the tool names score_of_class_means as the formula that gives the number.
+
+On the confusion matrix of the Opitz and Burst paper the tool gives 1/51 under one formula and 51/101 under the other.
+
+WHAT WAS BUILT AND MEASURED
+
+Version 0.1.0 is written in Rust under the Apache-2.0 licence, with an optional feature for Google Cloud Storage, Amazon Simple Storage Service and Azure Blob Storage addresses.
+
+With default features 40 tests passed, and with all features and local storage emulators 46 tests passed.
+
+A trial with Parquet files written by pyarrow 27.0.0 found three defects, now repaired: half precision and decimal columns were refused, and truth labels compared with 0 and 1 predictions were counted as four classes.
+
+Parquet files compressed with Brotli or LZ4 are still refused.
+
+Expected metric values in the tests are fractions worked by hand, and the tests do not compare them with another metrics library.
+
+In a separate trial by hand on a limited set of real local files, the value from scikit-learn was among the tool's variants in every case tried.
+
+On one Linux computer with an Intel Core i7-12700H processor, single runs over 1000000 two class rows took between 0.52 and 0.80 seconds for f1, roc_auc and pr_auc.
+
+A run of roc_auc over 90000 rows with 100 classes took 1.59 seconds.
+
+The storage adapters were tested only against emulators, which are local programs that imitate a cloud service, and writing to Google storage is untested.
+
+WHAT THE TOOL DOES NOT DO
+
+It does not judge whether a model is good.
+
+It cannot prove that the stored predictions are the ones the author used.
+
+It knows only its listed variants, and it does not cover regression, ranking or multilabel metrics, sample weights or a search over thresholds.
+
+macOS, Windows and real cloud services were not tested.
+
+AVAILABILITY
+
+The source, documents and test cases are at https://github.com/ai-university-aiu/metric-recompute-verifier.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

@@ -1,0 +1,93 @@
+COMPLETION
+
+Repository: metric-recompute-verifier - Version 4 - 2026-12-25
+
+What changed in version 4: a second trial with Parquet files written by pyarrow 27.0.0 found that half precision and decimal columns were refused and that truth labels against 0 and 1 predictions were counted as four classes; all three are repaired.
+
+What changed in version 3: one defect repaired, new test counts, and a comparison with scikit-learn.
+
+This document reports the honest status of version 0.1.0, and it reports only what was run.
+
+WHAT EXISTS
+
+• A Rust library and command line program with the commands check, variants and self_test.
+
+• Predictions in CSV, JSON and Parquet, a flat JSON claim, and reports in JSON and text.
+
+• Four JSON schemas in schemas, eight conformance cases in conformance, and ten hand-worked vectors built into self_test.
+
+• An optional cloud_storage feature for gs://, s3:// and abfss:// locations, absent from the default build.
+
+HOW IT WAS TESTED
+
+• cargo test with default features ran 40 tests and all passed.
+
+• EMULATOR_TESTS=1 cargo test --all-features ran 46 tests and all passed, which include 3 emulator tests against local storage look-alikes.
+
+• Without EMULATOR_TESTS=1 the 3 emulator tests only print a skip note.
+
+• cargo clippy --all-targets --all-features reported zero warnings.
+
+• A script found a comment with a Purpose clause above every one of the code lines in src and tests, and it checks the line form and not the wording.
+
+• The expected values of the metric tests are fractions worked by hand.
+
+• The test expectations were not compared with another library.
+
+• Separately, in a trial on real local prediction files, the value from scikit-learn for accuracy, precision, recall, F1, ROC AUC and average precision was among the tool's variants in every case tried. This was a trial by hand on a limited set of files, not a full conformance run.
+
+EMULATOR COVERAGE
+
+• moto for Amazon: reading and writing passed.
+
+• Azurite for Azure, blob endpoint only: reading and writing passed, and the data lake endpoint was not tested.
+
+• fake-gcs-server for Google: reading passed, with the objects placed by the emulator's own upload interface.
+
+• Writing to Google storage is untested, because this emulator refuses the upload that the storage library sends.
+
+• No real cloud was contacted, so no cloud platform is claimed as supported.
+
+MEASURED SPEED
+
+These are single runs of the release build on one Linux computer with a 12th generation Intel Core i7-12700H processor.
+
+• 1000000 rows with two classes: f1 took 0.52 seconds, roc_auc 0.70 seconds and pr_auc 0.80 seconds, each using about 420 MB of memory.
+
+• 90000 rows with 100 classes and 100 score columns: roc_auc took 1.59 seconds and used about 684 MB.
+
+NOT BUILT
+
+• Regression, ranking and multilabel metrics, and sample weights.
+
+• A search over thresholds.
+
+• A web service and client libraries for other languages, so the Language Reach Commandment is met only by the command line and the schemas.
+
+NOT TESTED
+
+• macOS and Windows.
+
+• Real Google Cloud, Amazon Web Services and Microsoft Azure.
+
+• Parquet files written by other tools in the test suite; a separate trial by hand used files written by pyarrow 27.0.0, and no other writer was tried.
+
+KNOWN LIMITS
+
+• Parquet files compressed with Brotli or LZ4, both of which pyarrow can write, are refused, because the two decoding libraries are not yet part of the build.
+
+• Scores with many ties, such as whole number scores, make a ROC AUC claim underspecified until it names tie_rule, even though half credit is what common libraries use.
+
+• Rows with an unknown label must be removed before the check, and the tool does not remove them or find repeated rows.
+
+• A damaged or hostile Parquet file is limited by the sizes it declares and by the row, cell and text limits, and the decoding library's own memory use for one page is not separately capped.
+
+• With more than two classes, label metrics need a prediction column, because the tool does not pick the highest score itself.
+
+• When no score equals the threshold, both threshold rules give the same number and both are listed as matching.
+
+OPEN QUESTIONS FOR THE OWNER, WITH THE DEFAULT TAKEN
+
+• Offer this to the AllMetrics project as a verify mode instead of a separate tool: built as a separate tool.
+
+• Tolerance from written decimals, capped at 0.005: kept.
